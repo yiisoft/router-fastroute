@@ -596,6 +596,46 @@ final class UrlGeneratorTest extends TestCase
         $this->assertEquals('/ru/home/index', $url);
     }
 
+    public function testUnsetDefaultArgument(): void
+    {
+        $routes = [
+            Route::get('/home/index')->name('index'),
+        ];
+
+        $urlGenerator = $this->createUrlGenerator($routes);
+        $urlGenerator->setDefaultArgument('_locale', 'uz');
+        $urlGenerator->setDefaultArgument('_locale', null);
+        $url = $urlGenerator->generate('index');
+
+        $this->assertSame('/home/index', $url);
+    }
+
+    public function testRemoveDefaultArgumentOnGenerate(): void
+    {
+        $routes = [
+            Route::get('/home/index')->name('index'),
+        ];
+
+        $urlGenerator = $this->createUrlGenerator($routes);
+        $urlGenerator->setDefaultArgument('_locale', 'uz');
+
+        $this->assertSame('/home/index', $urlGenerator->generate('index', ['_locale' => null]));
+        $this->assertSame('/home/index?_locale=uz', $urlGenerator->generate('index'));
+    }
+
+    public function testRemoveDefaultArgumentOnGenerateForOptionalArgument(): void
+    {
+        $routes = [
+            Route::get('/home/index[/{_locale}]')->name('index'),
+        ];
+
+        $urlGenerator = $this->createUrlGenerator($routes);
+        $urlGenerator->setDefaultArgument('_locale', 'uz');
+
+        $this->assertSame('/home/index', $urlGenerator->generate('index', ['_locale' => null]));
+        $this->assertSame('/home/index/uz', $urlGenerator->generate('index'));
+    }
+
     public function testAbsoluteWithDefaults(): void
     {
         $request = new ServerRequest('GET', 'http://example.com/home/index');

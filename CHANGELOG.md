@@ -2,7 +2,7 @@
 
 ## 4.0.4 under development
 
-- no changes in this release.
+- Chg #168: Remove default argument when `null` is passed to `UrlGenerator::setDefaultArgument()` or as argument value to `UrlGenerator::generate()` (@plux96)
 
 ## 4.0.3 December 13, 2025
 

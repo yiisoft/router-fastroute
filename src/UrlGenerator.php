@@ -61,9 +61,8 @@ final class UrlGenerator implements UrlGeneratorInterface
         array $queryParameters = [],
         ?string $hash = null,
     ): string {
-        $arguments = array_merge(
-            $this->defaultArguments,
-            $this->prepareArguments($arguments),
+        $arguments = $this->prepareArguments(
+            array_merge($this->defaultArguments, $arguments),
         );
 
         $route = $this->routeCollection->getRoute($name);
@@ -171,12 +170,18 @@ final class UrlGenerator implements UrlGeneratorInterface
     }
 
     /**
+     * Pass `null` as value to remove previously set default argument.
+     *
      * @psalm-param null|object|scalar $value
      */
     public function setDefaultArgument(string $name, $value): void
     {
         if (!is_scalar($value) && !$value instanceof Stringable && $value !== null) {
             throw new InvalidArgumentException('Default should be either scalar value or an instance of \Stringable.');
+        }
+        if ($value === null) {
+            unset($this->defaultArguments[$name]);
+            return;
         }
         $this->defaultArguments[$name] = (string) $value;
     }
